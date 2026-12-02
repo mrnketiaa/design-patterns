@@ -1,6 +1,5 @@
 from strategy_pattern.python.payment import PaymentRequest, PaymentResponse, PaymentStrategy
 
-
 class CardPayment(PaymentStrategy):
      def pay(self, request: PaymentRequest) -> PaymentResponse:
          

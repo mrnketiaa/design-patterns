@@ -1,22 +1,21 @@
-import { VinRequest } from "./vin_request";
+export const VIN_LENGTH = 17;
 
-const VIN_LENGTH = 17;
+// 17 chars, digits and capital letters, excluding I, O and Q (ISO 3779).
+const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/;
 
+export class InvalidVinError extends Error {
+  constructor(readonly vin: string) {
+    super(`Invalid VIN "${vin}": expected ${VIN_LENGTH} characters (A-Z, 0-9, excluding I, O, Q).`);
+    this.name = "InvalidVinError";
+  }
+}
+
+/** Strips whitespace and upper-cases. Does not truncate, so over-long input fails validation. */
 export function normalizeVin(value: unknown): string {
-  if(typeof value !== "string") return "";
-  return value.slice(0, VIN_LENGTH)?.toUpperCase().replace(/\s+/g, "") ?? "";
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, "").toUpperCase();
 }
 
-export function readString(record: Record<string, unknown>, key: string): string {
-  const value = record[key];
-  return typeof value === "string" ? value.trim() : "";
-}
-
-export function beforeSlash(value: string): string {
-  const index = value.indexOf("/");
-  return index < 0 ? value : value.slice(0, index).trim();
-}
-
-export function nullable(value: string): string | null {
-  return value ? value : null;
+export function isValidVin(vin: string): boolean {
+  return VIN_PATTERN.test(vin);
 }
